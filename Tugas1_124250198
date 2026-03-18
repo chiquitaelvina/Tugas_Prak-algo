@@ -1,0 +1,192 @@
+#include <iostream>
+#include <stdio.h>
+#include <string.h>
+using namespace std;
+
+struct Produk {
+    char nama[50];
+    float harga;
+    char kategori[30];
+    int stok;
+};
+
+Produk arr[100];
+int n = 0;
+
+void loadData() {
+    FILE *file = fopen("lelele.csv", "r");
+    if (file == NULL) return;
+
+    while (fscanf(file, " %[^,],%f,%[^,],%d\n",
+                  arr[n].nama,
+                  &arr[n].harga,
+                  arr[n].kategori,
+                  &arr[n].stok) != EOF) {
+        n++;
+    }
+    fclose(file);
+}
+
+void saveData() {
+    FILE *file = fopen("lelele.csv", "w");
+
+    for (int i = 0; i < n; i++) {
+        fprintf(file, "%s,%.1f,%s,%d\n",
+                arr[i].nama,
+                arr[i].harga,
+                arr[i].kategori,
+                arr[i].stok);
+    }
+
+    fclose(file);
+}
+
+void tambahProduk() {
+    cout << "Nama: ";
+    cin.ignore();
+    cin.getline(arr[n].nama, 50);
+
+    cout << "Harga: ";
+    cin >> arr[n].harga;
+
+    do {
+        cout << "Kategori (makanan/minuman): ";
+        cin >> arr[n].kategori;
+    } while (strcmp(arr[n].kategori, "makanan") != 0 &&
+             strcmp(arr[n].kategori, "minuman") != 0);
+
+    cout << "Stok: ";
+    cin >> arr[n].stok;
+
+    n++;
+    saveData();
+
+    cout << "Produk berhasil ditambahkan!\n";
+}
+
+void tampilData() {
+    for (int i = 0; i < n; i++) {
+        cout << i+1 << ". " << arr[i].nama
+             << "," << arr[i].harga
+             << "," << arr[i].kategori
+             << "," << arr[i].stok << endl;
+    }
+}
+
+void bubbleSort() {
+    for (int i = 0; i < n-1; i++) {
+        for (int j = 0; j < n-i-1; j++) {
+            if (strcmp(arr[j].nama, arr[j+1].nama) > 0) {
+                swap(arr[j], arr[j+1]);
+            }
+        }
+    }
+}
+
+int partition(int low, int high) {
+    float pivot = arr[high].harga;
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        if (arr[j].harga > pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i+1], arr[high]);
+    return i+1;
+}
+
+void quickSort(int low, int high) {
+    if (low < high) {
+        int pi = partition(low, high);
+        quickSort(low, pi - 1);
+        quickSort(pi + 1, high);
+    }
+}
+
+void sequentialSearch(char key[]) {
+    for (int i = 0; i < n; i++) {
+        if (strcmp(arr[i].nama, key) == 0) {
+            cout << "Ditemukan: "
+                 << arr[i].nama << ","
+                 << arr[i].harga << ","
+                 << arr[i].kategori << ","
+                 << arr[i].stok << endl;
+            return;
+        }
+    }
+    cout << "Produk tidak ditemukan!\n";
+}
+
+void binarySearch(char key[]) {
+    bubbleSort(); 
+
+    int left = 0, right = n - 1;
+
+    while (left <= right) {
+        int mid = (left + right) / 2;
+
+        int cmp = strcmp(arr[mid].nama, key);
+
+        if (cmp == 0) {
+            cout << "Ditemukan: "
+                 << arr[mid].nama << ","
+                 << arr[mid].harga << ","
+                 << arr[mid].kategori << ","
+                 << arr[mid].stok << endl;
+            return;
+        } else if (cmp < 0) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    cout << "Produk tidak ditemukan!\n";
+}
+
+int main() {
+    int pilihan;
+    char cari[50];
+
+    loadData();
+
+    do {
+        cout << "\n=== MENU ===\n";
+        cout << "1. Tambah Produk\n";
+        cout << "2. Tampilkan Produk\n";
+        cout << "3. Sort Nama(Bubble)\n";
+        cout << "4. Sort Harga(Quick)\n";
+        cout << "5. Cari(Sequential)\n";
+        cout << "6. Cari(Binary)\n";
+        cout << "7. Keluar\n";
+        cout << "Pilih: ";
+        cin >> pilihan;
+
+        switch(pilihan) {
+            case 1: tambahProduk(); break;
+            case 2: tampilData(); break;
+            case 3: bubbleSort(); tampilData(); break;
+            case 4: quickSort(0, n-1); tampilData(); break;
+            case 5:
+             cout << "Nama dicari: ";
+             cin.ignore();
+             cin.getline(cari, 50);
+             sequentialSearch(cari);
+             break;
+            case 6:
+             cout << "Nama dicari: ";
+             cin.ignore();
+             cin.getline(cari, 50);
+             binarySearch(cari);
+             break;
+       
+            case 7:
+             cout << "Terima kasih!!\n";
+             break;
+      }      
+    } while (pilihan != 7);
+
+    return 0;
+}
